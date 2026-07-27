@@ -1,0 +1,42 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <!-- Original TQVaultAE UI assets (background, borders, buttons, equipment panel) + the game font
+       Albertus MT, copied from TQVaultAE.Presentation/Resources so the Avalonia UI matches 1:1. -->
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+    <PackageReference Include="AvaloniaUI.DiagnosticsSupport">
+      <IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
+      <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
+  </ItemGroup>
+
+  <!-- Reused TQVaultAE core (platform-neutral). Pulls Application/Domain/Data/Config/Logs transitively. -->
+  <ItemGroup>
+    <ProjectReference Include="..\TQVaultAE.Services\TQVaultAE.Services.csproj" />
+    <ProjectReference Include="..\TQVaultAE.Presentation\TQVaultAE.Presentation.csproj" />
+    <ProjectReference Include="..\TQVaultAE.Services.Linux\TQVaultAE.Services.Linux.csproj" />
+  </ItemGroup>
+
+  <!-- The same UserConfig.xml template the original GUI ships next to its exe (TQVaultAE.GUI.csproj):
+       without it UserSettings falls back to code defaults, which differ (e.g. GitBackupEnabled). -->
+  <ItemGroup>
+    <Content Include="..\TQVaultAE.Config\UserConfig.xml" Link="UserConfig.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+</Project>

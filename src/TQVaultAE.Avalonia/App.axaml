@@ -1,0 +1,57 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="TQVaultAE.Avalonia.App"
+             RequestedThemeVariant="Light">
+             <!-- Light variant: the original window background is the light stone texture, so chrome
+                  text is dark-brown on stone. The item boards are custom-drawn dark, theme-independent. -->
+
+    <Application.Styles>
+        <FluentTheme />
+
+        <!-- Context menus.
+
+             The original skins EVERY context menu the same way, in code rather than in a designer:
+             BackColor = 46,41,31 and ForeColor = 200,200,200 (SackPanel.cs:180-182 and
+             VaultPanel.cs:83-84), font FontService.GetFont(9pt) (VaultPanel.cs:173) — the REGULAR
+             Albertus face, not the light one — with those three values then assigned to every item
+             it builds.
+
+             Left at the Fluent default they came out white with the system font: a plainly foreign
+             widget in a dark skinned window. Styled here rather than per menu so the item, tag and
+             export menus all match, as they do in the original by sharing the same three assignments.
+
+             9pt -> 12px, the project's pt*4/3 conversion. -->
+        <Style Selector="MenuFlyoutPresenter">
+            <Setter Property="Background" Value="#2E291F" />
+            <Setter Property="BorderBrush" Value="#8E8C81" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="Padding" Value="2" />
+        </Style>
+
+        <Style Selector="MenuFlyoutPresenter MenuItem">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#C8C8C8" />
+            <Setter Property="FontFamily" Value="avares://TQVaultAE.Avalonia/Assets/Fonts/albertus mt.ttf#Albertus MT" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="CornerRadius" Value="0" />
+        </Style>
+
+        <!-- Hover: the original leaves this to the system highlight over its dark background. A
+             lightened form of the menu's own colour keeps that reading without pulling in the
+             Fluent accent, which would be the one bright blue thing in the window. -->
+        <Style Selector="MenuFlyoutPresenter MenuItem:pointerover /template/ Border#PART_LayoutRoot">
+            <Setter Property="Background" Value="#4A4335" />
+        </Style>
+
+        <Style Selector="MenuFlyoutPresenter MenuItem:selected /template/ Border#PART_LayoutRoot">
+            <Setter Property="Background" Value="#4A4335" />
+        </Style>
+
+        <Style Selector="MenuFlyoutPresenter Separator">
+            <Setter Property="Background" Value="#8E8C81" />
+            <Setter Property="Height" Value="1" />
+            <Setter Property="Margin" Value="4,2" />
+        </Style>
+    </Application.Styles>
+</Application>

@@ -47,13 +47,14 @@ public sealed class SettingsDialog : DialogWindow
 	private bool detectLanguage, detectGamePath, enableMods;
 	private bool enableGitBackup, disableLegacyBackup, enableBackupPlayerSaves, enableOriginalTQSupport;
 	private int itemBGColorOpacity;
-	private string titanQuestLanguage, titanQuestPath, immortalThronePath, customMap;
+	private string titanQuestLanguage, titanQuestPath, immortalThronePath, customMap, saveFolderPath;
 	private string gitBackupRepository, csvDelimiter, pasteBinApiKey, pasteBinExpiration;
 
 	private bool settingsLoaded;
 
 	public bool ConfigurationChanged { get; private set; }
 	public bool VaultPathChanged { get; private set; }
+	public bool SaveFolderChanged { get; private set; }
 	public bool LanguageChanged { get; private set; }
 	public bool GamePathChanged { get; private set; }
 	public bool CustomMapsChanged { get; private set; }
@@ -70,7 +71,7 @@ public sealed class SettingsDialog : DialogWindow
 
 	#region Controls
 
-	private TextBox _vaultPathBox, _tqPathBox, _itPathBox, _gitRepoBox, _pasteBinKeyBox;
+	private TextBox _vaultPathBox, _tqPathBox, _itPathBox, _gitRepoBox, _pasteBinKeyBox, _saveFolderBox;
 	private CheckBox _skipTitleCb, _loadLastCharCb, _loadLastVaultCb, _loadAllFilesCb, _hotReloadCb;
 	private CheckBox _suppressWarningsCb, _detailedTooltipCb, _playerReadonlyCb, _disableAutoStackCb;
 	private CheckBox _charEditCb, _itemCopyCb, _itemEditCb, _epicAffixesCb;
@@ -79,7 +80,7 @@ public sealed class SettingsDialog : DialogWindow
 	private CheckGroupBox _detectGamePathsGroup, _detectLanguageGroup, _customMapsGroup, _gitBackupGroup, _cheatsGroup, _tqOriginalGroup;
 	private ComboBox _languageCombo, _mapCombo, _fontCombo, _csvCombo, _pasteBinExpCombo;
 	private WinFormsTrackBar _opacitySlider;
-	private SkinButton _tqBrowse, _itBrowse;
+	private SkinButton _tqBrowse, _itBrowse, _saveBrowse;
 
 	#endregion
 
@@ -612,6 +613,32 @@ public sealed class SettingsDialog : DialogWindow
 		};
 		right.Children.Add(_tqOriginalGroup);
 
+		// ---------- RIGHT: Save Folder — a Linux escape hatch not in the Windows original. On Windows
+		//            the game path comes from the registry; on Linux the saves live in the Proton
+		//            prefix and auto-detection can miss an unusual layout, so let the user point at
+		//            their own save folder. The resolver is flexible about the exact level chosen. ----
+		var saveGroup = new SettingsGroupBox("Save Folder", 316);
+		saveGroup.Content.Children.Add(Label("Set this if the app can't find your characters:"));
+		_saveFolderBox = PathBox(255);
+		_saveFolderBox.LostFocus += (_, _) =>
+		{
+			if (!settingsLoaded) return;
+			var v = _saveFolderBox.Text?.Trim() ?? string.Empty;
+			if (!string.Equals(saveFolderPath, v, StringComparison.OrdinalIgnoreCase))
+			{
+				saveFolderPath = v;
+				ConfigurationChanged = SaveFolderChanged = true;
+			}
+		};
+		_saveBrowse = MainButton("...", 47, 30);
+		_saveBrowse.Click += async (_, _) => await BrowseFolder("Locate your Titan Quest save folder", _saveFolderBox, p =>
+		{
+			saveFolderPath = p;
+			ConfigurationChanged = SaveFolderChanged = true;
+		});
+		saveGroup.Content.Children.Add(Row(_saveFolderBox, _saveBrowse));
+		right.Children.Add(saveGroup);
+
 		// ---------- Buttons row (tableLayoutPanelButtons @(3,577) inside the skeleton @(10,25)):
 		//            okay (446,3) → abs (459,605); cancel (609,3) → (622,605); reset (1052,3) → (1065,605). ----
 		var ok = MainButton(TQRes.GlobalOK);
@@ -731,6 +758,7 @@ public sealed class SettingsDialog : DialogWindow
 		BaseFont = _settings.BaseFont;
 		skipTitle = _settings.SkipTitle;
 		VaultPath = _settings.VaultPath;
+		saveFolderPath = _settings.ForceSavePath;
 		allowItemCopy = _settings.AllowItemCopy;
 		allowItemEdit = _settings.AllowItemEdit;
 		allowCharacterEdit = _settings.AllowCharacterEdit;
@@ -801,6 +829,7 @@ public sealed class SettingsDialog : DialogWindow
 		foreach (var l in languages) _languageCombo.Items.Add(l);
 
 		_vaultPathBox.Text = VaultPath;
+		_saveFolderBox.Text = saveFolderPath;
 		_skipTitleCb.IsChecked = skipTitle;
 		_itemEditCb.IsChecked = allowItemEdit;
 		_itemCopyCb.IsChecked = allowItemCopy;
@@ -859,6 +888,7 @@ public sealed class SettingsDialog : DialogWindow
 		{
 			_settings.SkipTitle = skipTitle;
 			_settings.VaultPath = VaultPath;
+			_settings.ForceSavePath = saveFolderPath;
 			_settings.AllowItemCopy = allowItemCopy;
 			_settings.AllowItemEdit = allowItemEdit;
 			_settings.AllowCharacterEdit = allowCharacterEdit;

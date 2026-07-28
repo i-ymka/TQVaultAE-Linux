@@ -160,6 +160,13 @@ class Program
             return;
         }
 
+        // Headless check that the Linux save-folder resolver finds a character across the Steam/Proton
+        // install layouts a user can have (fabricated in throwaway HOME trees). Usage: --verify-savepaths
+        if (args.Contains("--verify-savepaths"))
+        {
+            Environment.Exit(SaveGame.VerifySavePaths.Run());
+        }
+
         // Headless font probe: does "#Albertus MT Light" actually resolve, or is Avalonia silently
         // falling back (which would render the settings dialog's text too heavy)?
         // Usage: --verify-font

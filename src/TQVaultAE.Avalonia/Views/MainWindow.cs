@@ -995,6 +995,11 @@ public sealed class MainWindow : Window
 			RefreshData();
 		}
 
+		// A manual save folder takes effect immediately: the resolver reads UserSettings.ForceSavePath
+		// on the next lookup, so reloading the character list picks up saves it previously missed.
+		if (dialog.SaveFolderChanged)
+			RefreshData();
+
 		if (dialog.LanguageChanged || dialog.GamePathChanged || dialog.CustomMapsChanged || dialog.UISettingChanged)
 		{
 			string title, message;

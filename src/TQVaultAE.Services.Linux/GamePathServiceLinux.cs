@@ -80,15 +80,37 @@ public class GamePathServiceLinux : IGamePathService
 
 	private string HomeDir => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
-	/// <summary>Candidate Steam root directories on Linux (native, flatpak, snap).</summary>
+	/// <summary>
+	/// Candidate Steam root directories on Linux (native, flatpak, snap), PLUS every extra library
+	/// folder declared in each root's libraryfolders.vdf. A library on a second drive holds its own
+	/// steamapps (compatdata + common), so the game — and its Proton save prefix — can live there; the
+	/// save resolver misses those saves unless the library roots are included here too.
+	/// </summary>
 	private IEnumerable<string> SteamRoots()
 	{
 		var home = HomeDir;
-		yield return this.PathIO.Combine(home, ".steam", "steam");
-		yield return this.PathIO.Combine(home, ".steam", "root");
-		yield return this.PathIO.Combine(home, ".local", "share", "Steam");
-		yield return this.PathIO.Combine(home, ".var", "app", "com.valvesoftware.Steam", ".local", "share", "Steam");
-		yield return this.PathIO.Combine(home, "snap", "steam", "common", ".local", "share", "Steam");
+		var defaults = new[]
+		{
+			this.PathIO.Combine(home, ".steam", "steam"),
+			this.PathIO.Combine(home, ".steam", "root"),
+			this.PathIO.Combine(home, ".local", "share", "Steam"),
+			this.PathIO.Combine(home, ".var", "app", "com.valvesoftware.Steam", ".local", "share", "Steam"),
+			this.PathIO.Combine(home, "snap", "steam", "common", ".local", "share", "Steam"),
+		};
+
+		var seen = new HashSet<string>();
+		foreach (var root in defaults)
+		{
+			if (seen.Add(root))
+				yield return root;
+
+			// Library folders declared under this root each hold their own steamapps.
+			var vdf = this.PathIO.Combine(root, "steamapps", "libraryfolders.vdf");
+			if (this.FileIO.Exists(vdf))
+				foreach (var lib in ParseSteamLibraryPaths(vdf))
+					if (seen.Add(lib))
+						yield return lib;
+		}
 	}
 
 	/// <summary>
@@ -98,13 +120,14 @@ public class GamePathServiceLinux : IGamePathService
 	/// </summary>
 	private string ResolveSaveFolder(string saveDirName)
 	{
-		// Explicit override wins (non-standard / custom save location).
-		if (!string.IsNullOrWhiteSpace(SaveRootOverride))
-		{
-			var overriden = this.PathIO.Combine(SaveRootOverride, saveDirName);
-			if (DirectoryIO.Exists(overriden))
-				return overriden;
-		}
+		// A manual save folder set by the user (Configure Settings) wins over auto-detection — this
+		// is the escape hatch for any layout we did not anticipate. The dev/CLI --saves override is
+		// honoured the same way. Both go through flexible resolution (the user need not know the exact
+		// level to point at).
+		var forced = ResolveManualSaveFolder(this.USettings?.ForceSavePath, saveDirName)
+				  ?? ResolveManualSaveFolder(SaveRootOverride, saveDirName);
+		if (forced is not null)
+			return forced;
 
 		var candidates = new List<string>();
 
@@ -125,6 +148,45 @@ public class GamePathServiceLinux : IGamePathService
 				return c;
 		}
 		return candidates[0];
+	}
+
+	/// <summary>
+	/// Resolve a user-picked save location into the save folder the app expects (the one whose
+	/// <c>SaveData/Main</c> holds the character folders). The user should not have to know the exact
+	/// level, so every reasonable pick is accepted: the save folder itself, its parent (e.g. "My
+	/// Games"), its <c>SaveData</c> sub-folder, or <c>SaveData/Main</c>. Returns null when the pick is
+	/// empty or nothing usable is found under it.
+	/// </summary>
+	private string ResolveManualSaveFolder(string pick, string saveDirName)
+	{
+		if (string.IsNullOrWhiteSpace(pick) || !DirectoryIO.Exists(pick))
+			return null;
+
+		// A folder is "the save folder" when it has SaveData/Main (or SaveData/User for custom maps).
+		bool IsSaveFolder(string f)
+			=> DirectoryIO.Exists(this.PathIO.Combine(f, SAVEDATA_DIRNAME, "Main"))
+			|| DirectoryIO.Exists(this.PathIO.Combine(f, SAVEDATA_DIRNAME, "User"));
+
+		// 1) pick IS the save folder.
+		if (IsSaveFolder(pick))
+			return pick;
+
+		// 2) pick CONTAINS the named save folder (e.g. the user pointed at "My Games").
+		var named = this.PathIO.Combine(pick, saveDirName);
+		if (DirectoryIO.Exists(named))
+			return named;
+
+		// 3) pick is <saveFolder>/SaveData -> the save folder is its parent.
+		if (string.Equals(this.PathIO.GetFileName(pick), SAVEDATA_DIRNAME, StringComparison.OrdinalIgnoreCase)
+			&& (DirectoryIO.Exists(this.PathIO.Combine(pick, "Main")) || DirectoryIO.Exists(this.PathIO.Combine(pick, "User"))))
+			return this.PathIO.GetDirectoryName(pick);
+
+		// 4) pick is <saveFolder>/SaveData/Main (or /User).
+		var parent = this.PathIO.GetDirectoryName(pick);
+		if (parent is not null && string.Equals(this.PathIO.GetFileName(parent), SAVEDATA_DIRNAME, StringComparison.OrdinalIgnoreCase))
+			return this.PathIO.GetDirectoryName(parent);
+
+		return null;
 	}
 
 	/// <summary>Parse the "path" entries of a Steam libraryfolders.vdf (new format).</summary>

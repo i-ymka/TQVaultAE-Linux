@@ -81,6 +81,14 @@ public class UserSettings
 	[XmlElement(ElementName = nameof(ForceGamePath))]
 	public string ForceGamePath { get; set; } = string.Empty;
 
+	/// <summary>
+	/// Manual save-folder location, for when auto-detection can't find the Titan Quest saves
+	/// (non-standard Steam library, unusual layout, etc.). Points at the user's save folder; the
+	/// resolver is flexible about the exact level chosen. Empty = use auto-detection.
+	/// </summary>
+	[XmlElement(ElementName = nameof(ForceSavePath))]
+	public string ForceSavePath { get; set; } = string.Empty;
+
 	[XmlElement(ElementName = nameof(BaseFont))]
 	public string BaseFont { get; set; } = "AlbertusMT";
 

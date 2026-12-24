@@ -55,4 +55,4 @@ GUI runtime deps (Debian/Ubuntu/Mint): `libx11-6 libice6 libsm6 libfontconfig1 l
 
 ## Credits & license
 
-**TQVaultAE** is by Brandon Wallace, Jesse Calhoun and contributors — the whole platform-neutral core (save parsing, item database, stats, item logic) is theirs and stays under their names. The **Linux / Avalonia port** is by **ymka**. Everything is MIT — see [LICENSE](LICENSE).
+**TQVaultAE** is by Brandon Wallace, Jesse Calhoun and contributors — the whole platform-neutral core (save parsing, item database, stats, item logic) is theirs and stays under their names. The **Linux / Avalonia port** is by **[ymka](https://iymka.com)**. Everything is MIT — see [LICENSE](LICENSE).

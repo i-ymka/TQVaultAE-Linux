@@ -229,8 +229,14 @@ public sealed class MainWindow : Window
 		{
 			var containers = _svc.LoadCharacter(name);
 			_left.Load(containers);
-			if (_svc.LastLoadError is not null)
-				_ = MessageDialog.ShowOk(this, TQRes.MainFormPlayerReadError, _svc.LastLoadError);
+			if (_svc.LastLoadError is { } loadError)
+			{
+				// The last character is opened from the constructor, and a dialog cannot be shown over a window that is not visible yet.
+				if (IsVisible)
+					_ = MessageDialog.ShowOk(this, TQRes.MainFormPlayerReadError, loadError);
+				else
+					_startupError = loadError;
+			}
 
 			Container stashContainer = null;
 			foreach (var c in containers)
@@ -2303,6 +2309,7 @@ public sealed class MainWindow : Window
 	protected override void OnOpened(EventArgs e)
 	{
 		base.OnOpened(e);
+		ShowStartupError();
 
 		var actual = ClientSize;
 		if (actual.Width <= 0 || actual.Height <= 0)
@@ -2317,6 +2324,15 @@ public sealed class MainWindow : Window
 
 		PlaceButtons();
 		StartFadeIn();
+	}
+
+	private string _startupError;
+
+	private void ShowStartupError()
+	{
+		if (_startupError is not { } error) return;
+		_startupError = null;
+		_ = MessageDialog.ShowOk(this, TQRes.MainFormPlayerReadError, error);
 	}
 
 	/// <summary>

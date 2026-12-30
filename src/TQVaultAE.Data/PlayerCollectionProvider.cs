@@ -877,6 +877,9 @@ public class PlayerCollectionProvider : IPlayerCollectionProvider
 
 			reader.BaseStream.Seek(offset, SeekOrigin.Begin);
 
+			// Only Immortal Throne and later write this entry. The folder name cannot tell the games apart: a save can be kept anywhere.
+			pc.IsImmortalThrone = TQData.MatchNextString("equipmentCtrlIOStreamVersion", reader);
+
 			if (pc.IsImmortalThrone)
 			{
 				TQData.ValidateNextString("equipmentCtrlIOStreamVersion", reader);

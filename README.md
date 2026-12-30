@@ -17,7 +17,7 @@ A native Linux build of [TQVaultAE](https://github.com/EtienneLamoureux/TQVaultA
 Grab the latest **AppImage** from the [Releases page](https://github.com/i-ymka/TQVaultAE-Linux/releases/latest) — one file, no install, no .NET needed.
 
 ```
-1. download TQVaultAE-x86_64.AppImage
+1. download the .AppImage file
 2. mark it executable  (chmod +x, or your file manager's "Allow executing")
 3. double-click
 ```

@@ -106,6 +106,12 @@ public class SackCollectionProvider : ISackCollectionProvider
 			}
 		}
 
+		if (sc.unlockedInventory is int unlocked)
+		{
+			TQData.WriteCString(writer, "unlockedInventory");
+			writer.Write(unlocked);
+		}
+
 		TQData.WriteCString(writer, "end_block");
 		writer.Write(sc.endBlockCrap);
 	}
@@ -201,6 +207,12 @@ public class SackCollectionProvider : ISackCollectionProvider
 					TQData.ValidateNextString("end_block", reader);
 					sc.endBlockCrap = reader.ReadInt32();
 				}
+			}
+
+			if (sc.SackType == SackType.Stash && TQData.MatchNextString("unlockedInventory", reader))
+			{
+				TQData.ValidateNextString("unlockedInventory", reader);
+				sc.unlockedInventory = reader.ReadInt32();
 			}
 
 			TQData.ValidateNextString("end_block", reader);

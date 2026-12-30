@@ -95,6 +95,11 @@ public class SackCollection : IEnumerable<Item>
 	public int size;
 
 	/// <summary>
+	/// "unlockedInventory" entry of a mobile (Legendary Edition) stash; null when the file has none.
+	/// </summary>
+	public int? unlockedInventory;
+
+	/// <summary>
 	/// Items contained in this sack
 	/// </summary>
 	public List<Item> items;

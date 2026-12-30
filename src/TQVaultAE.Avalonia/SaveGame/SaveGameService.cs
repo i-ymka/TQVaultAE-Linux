@@ -401,9 +401,9 @@ public sealed class SaveGameService
 		try
 		{
 			// GetCharacterList returns the character *folders* (".../Main/_Name"); the character
-			// name is the folder name without its leading underscore (same as PlayerSave does).
+			// name is the folder name without its first underscore, as in PlayerSave: phone folders start with two.
 			return _paths.GetCharacterList()
-				.Select(dir => Path.GetFileName(dir.TrimEnd(Path.DirectorySeparatorChar)).TrimStart('_'))
+				.Select(dir => Path.GetFileName(dir.TrimEnd(Path.DirectorySeparatorChar))[1..])
 				.Where(n => !string.IsNullOrWhiteSpace(n))
 				.OrderBy(n => n)
 				.ToList();

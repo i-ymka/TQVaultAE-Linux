@@ -12,6 +12,10 @@
 
 A native Linux build of [TQVaultAE](https://github.com/EtienneLamoureux/TQVaultAE) — the popular tool for storing and organising your Titan Quest Anniversary Edition items outside the game's tiny stash. The original is Windows/WinForms and doesn't run right on Linux (paths, drag & drop, icons and tooltips all break under Wine/Proton). This fork keeps the original's platform-neutral core and rebuilds the interface in **Avalonia**, so it runs natively.
 
+Based on TQVaultAE **5.0.0**. Changes from 5.1.0 and later are not included yet.
+
+Found a bug? [Open an issue](https://github.com/i-ymka/TQVaultAE-Linux/issues).
+
 ## Download
 
 Grab the latest **AppImage** from the [Releases page](https://github.com/i-ymka/TQVaultAE-Linux/releases/latest) — one file, no install, no .NET needed.
